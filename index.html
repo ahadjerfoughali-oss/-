@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d4f">
+<link rel="manifest" href="manifest.json">
+<title>فضاء الأستاذة أسماء جدال</title>
+<style>
+:root{--bg:#f4f8f3;--card:#fff;--tx:#1d2b22;--mu:#5d6f64;--pr:#2e7d4f;--pr2:#e3f1e8;--bd:#d6e3da;--wa:#c0392b;--ac:#d9a441;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--tx:#e8f0ea;--mu:#9fb2a6;--pr:#5fbf86;--pr2:#22352a;--bd:#2c3f33;--wa:#ef7b6d;--ac:#e6b95c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;padding-bottom:80px}
+header{background:var(--pr);color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 2px;font:inherit;font-size:.78rem;cursor:pointer}
+nav button b{display:block;font-size:1.25rem;font-weight:400}
+nav button.on{color:var(--pr);font-weight:700;background:var(--pr2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row .g{flex:1;min-width:0}
+.t{font-weight:700}.m{color:var(--mu);font-size:.85rem;margin-top:3px}
+.done .t{text-decoration:line-through;opacity:.55}
+.badge{display:inline-block;background:var(--pr2);color:var(--pr);border-radius:20px;padding:1px 9px;font-size:.75rem;margin-inline-end:4px}
+.badge.w{background:#fde7e4;color:var(--wa)}
+button.b,a.b{background:var(--pr);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.s,a.s{background:var(--pr2);color:var(--pr);border:0;border-radius:8px;padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer;text-decoration:none;display:inline-block}
+button.d{color:var(--wa)}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx);font:inherit;margin:3px 0 8px}
+label{font-size:.85rem;color:var(--mu)}
+.bar{display:flex;gap:8px;align-items:center}.bar input{margin:0}
+.fab{position:fixed;bottom:72px;left:16px;width:54px;height:54px;border-radius:50%;font-size:1.8rem;box-shadow:0 3px 10px #0004;z-index:6;padding:0}
+#dlgbg{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#dlg{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#alerts{position:fixed;top:8px;left:8px;right:8px;z-index:30}
+.al{background:var(--ac);color:#222;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 3px 12px #0005}
+h2{font-size:1.05rem;margin:16px 0 4px;color:var(--pr)}
+.empty{text-align:center;color:var(--mu);padding:24px}
+.stats{display:flex;gap:8px}.stats div{flex:1;background:var(--pr2);border-radius:10px;padding:10px;text-align:center}.stats b{display:block;font-size:1.4rem;color:var(--pr)}
+</style>
+</head>
+<body>
+<div id="alerts"></div>
+<header><h1>🌿 فضاء الأستاذة أسماء جدال</h1><p>نائبة رئيس قسم العلوم الفلاحية · أستاذة علم البيئة</p></header>
+<main id="main"></main>
+<button class="b fab" id="fab" onclick="openForm()">+</button>
+<nav id="nav"></nav>
+<div id="dlgbg" onclick="if(event.target===this)closeForm()"><div id="dlg"></div></div>
+
+<script>
+const REM=[['','بدون تنبيه'],['0','عند الموعد'],['10','قبل 10 دقائق'],['30','قبل 30 دقيقة'],['60','قبل ساعة'],['180','قبل 3 ساعات'],['1440','قبل يوم']];
+const DEF={
+lessons:{one:'درس',fields:[['kind','النوع','select',[['محاضرة','محاضرة'],['TD','TD (أعمال موجهة)'],['TP','TP (أعمال تطبيقية)']]],['title','المقرر / عنوان الحصة','text'],['group','الفوج / المستوى','text'],['room','القاعة / المخبر','text'],['date','التاريخ','date'],['time','الساعة','time'],['remind','التنبيه','select',REM],['notes','ملاحظات','textarea']]},
+tasks:{one:'مهمة',fields:[['title','المهمة','text'],['cat','النوع','select',[['اجتماع','اجتماع'],['مداولات','مداولات'],['امتحان','امتحان / مراقبة'],['تصحيح','تصحيح'],['إداري','عمل إداري'],['إشراف','إشراف مذكرات'],['أخرى','أخرى']]],['date','التاريخ','date'],['time','الساعة','time'],['prio','الأولوية','select',[['عادية','عادية'],['مهمة','مهمة'],['عاجلة','عاجلة']]],['remind','التنبيه','select',REM],['notes','ملاحظات','textarea']]},
+contacts:{one:'جهة اتصال',fields:[['name','الاسم','text'],['role','الصفة','text'],['org','الجهة / القسم','text'],['phone','الهاتف','tel'],['email','البريد','email'],['notes','ملاحظات','textarea']]}
+};
+const TABS=[['home','🏠','اليوم'],['lessons','📚','التدريس'],['contacts','👥','الاتصال'],['tasks','📋','المهام'],['more','⚙️','المزيد']];
+let S={lessons:[],tasks:[],contacts:[],notes:'',fired:{}},tab='home',q='',editing=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem('asmaa_space')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('asmaa_space',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const due=i=>i.date?new Date(i.date+'T'+(i.time||'08:00')):null;
+const fmt=i=>i.date?new Date(i.date+'T00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})+(i.time?' · '+i.time:''):'بلا موعد';
+const dayKey=d=>d.toISOString().slice(0,10);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('');$('#fab').style.display=DEF[tab]?'block':'none'}
+function go(t){tab=t;q='';render()}
+function card(k,i){
+ let t,m;
+ if(k==='lessons'){t=`<span class="badge">${esc(i.kind)}</span>${esc(i.title)}`;m=[i.group,i.room,fmt(i)].filter(Boolean).map(esc).join(' · ')}
+ else if(k==='tasks'){const late=!i.done&&due(i)&&due(i)<new Date();t=`<span class="badge ${i.prio==='عاجلة'||late?'w':''}">${esc(i.cat)}</span>${esc(i.title)}`;m=[i.prio!=='عادية'?i.prio:'',fmt(i)].filter(Boolean).map(esc).join(' · ')+(late?' · ⏰ متأخرة':'')}
+ else{t=esc(i.name);m=[i.role,i.org].filter(Boolean).map(esc).join(' · ')}
+ const chk=k!=='contacts'?`<input type="checkbox" style="width:22px;margin:4px 0" ${i.done?'checked':''} onchange="toggle('${k}','${i.id}')">`:'';
+ const acts=k==='contacts'?`${i.phone?`<a class="s" href="tel:${esc(i.phone)}">📞 اتصال</a> `:''}${i.email?`<a class="s" href="mailto:${esc(i.email)}">✉️ بريد</a> `:''}`:'';
+ return `<div class="card ${i.done?'done':''}"><div class="row">${chk}<div class="g"><div class="t">${t}</div><div class="m">${m}</div>${k==='contacts'&&i.phone?`<div class="m" dir="ltr" style="text-align:right">${esc(i.phone)}</div>`:''}${i.notes?`<div class="m">📝 ${esc(i.notes)}</div>`:''}${i.remind!==''&&i.remind!==undefined&&k!=='contacts'?`<div class="m">🔔 ${REM.find(r=>r[0]==i.remind)?.[1]||''}</div>`:''}<div style="margin-top:6px">${acts}<button class="s" onclick="openForm('${k}','${i.id}')">تعديل</button> <button class="s d" onclick="del('${k}','${i.id}')">حذف</button></div></div></div></div>`}
+
+function list(k){
+ const sorted=[...S[k]].filter(i=>!q||JSON.stringify(i).includes(q)).sort((a,b)=>k==='contacts'?a.name.localeCompare(b.name,'ar'):(a.done-b.done)||String(a.date||'9').localeCompare(String(b.date||'9'))||String(a.time||'').localeCompare(String(b.time||'')));
+ return `<div class="bar"><input placeholder="🔍 بحث..." value="${esc(q)}" oninput="q=this.value;list2('${k}')"></div><div id="lst">${sorted.map(i=>card(k,i)).join('')||'<div class="empty">لا يوجد شيء بعد — اضغطي + للإضافة</div>'}</div>`}
+function list2(k){const h=list(k);const d=document.createElement('div');d.innerHTML=h;$('#lst').innerHTML=d.querySelector('#lst').innerHTML}
+
+function home(){
+ const now=new Date(),td=todayStr(),all=[...S.lessons.map(i=>['lessons',i]),...S.tasks.map(i=>['tasks',i])].filter(([k,i])=>!i.done&&i.date);
+ const today=all.filter(([k,i])=>i.date===td),week=all.filter(([k,i])=>i.date>td&&due(i)<new Date(now.getTime()+7*864e5)),late=all.filter(([k,i])=>i.date<td);
+ const sec=(h,a)=>a.length?`<h2>${h}</h2>`+a.sort((x,y)=>(x[1].date+(x[1].time||'')).localeCompare(y[1].date+(y[1].time||''))).map(([k,i])=>card(k,i)).join(''):'';
+ const perm='Notification' in window&&Notification.permission!=='granted'?`<div class="card"><div class="t">🔔 فعّلي الإشعارات</div><div class="m">لتصلها التنبيهات حتى عندما تكون الصفحة في الخلفية.</div><button class="b" style="margin-top:8px" onclick="askPerm()">تفعيل الإشعارات</button></div>`:'';
+ return `<div class="card"><div class="t">السلام عليكم أستاذة أسماء 🌿</div><div class="m">${now.toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+ <div class="stats"><div><b>${today.length}</b>اليوم</div><div><b>${week.length}</b>هذا الأسبوع</div><div><b>${late.length}</b>متأخرة</div></div>${perm}
+ ${sec('⚠️ متأخرة',late)}${sec('📅 اليوم',today)}${sec('🗓️ الأسبوع القادم',week)}
+ ${!all.length?'<div class="empty">لا توجد مواعيد قادمة. أضيفي درسا أو مهمة من التبويبات 👇</div>':''}`}
+
+function more(){return `<div class="card"><div class="t">📝 ملاحظات سريعة</div><textarea rows="7" placeholder="اكتبي أي فكرة أو تذكير..." oninput="S.notes=this.value;save()">${esc(S.notes)}</textarea></div>
+ <div class="card"><div class="t">💾 نسخة احتياطية</div><div class="m">احفظي نسخة من بياناتك أو أعيدي استرجاعها.</div><div style="margin-top:8px"><button class="b" onclick="exportData()">تصدير</button> <label class="s" style="cursor:pointer">استيراد<input type="file" accept=".json" hidden onchange="importData(this)"></label></div></div>
+ <div class="card"><div class="t">🔔 اختبار المنبه</div><button class="s" onclick="askPerm();alarm({title:'هذا اختبار للمنبه',date:todayStr(),time:''},'tasks')">تجربة</button></div>
+ <div class="empty">صُنع بكل حب وتقدير لأستاذتي العزيزة 💚</div>`}
+
+function render(){nav();$('#main').innerHTML=tab==='home'?home():tab==='more'?more():list(tab);scrollTo(0,0)}
+
+function openForm(k=tab,id=null){
+ if(!DEF[k])return;const d=DEF[k],it=id?S[k].find(x=>x.id===id):{};editing={k,id};
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">${id?'تعديل':'إضافة'} ${d.one}</h2><form onsubmit="submitForm(event)">`+d.fields.map(([n,l,ty,o])=>{
+  const v=it[n]??(n==='date'&&k!=='contacts'?todayStr():n==='remind'?'10':'');
+  const inp=ty==='select'?`<select name="${n}">${o.map(([a,b])=>`<option value="${a}" ${String(v)===a?'selected':''}>${b}</option>`).join('')}</select>`:ty==='textarea'?`<textarea name="${n}" rows="3">${esc(v)}</textarea>`:`<input name="${n}" type="${ty}" value="${esc(v)}" ${n==='title'||n==='name'?'required':''}>`;
+  return `<label>${l}</label>${inp}`}).join('')+`<div class="bar"><button class="b g" style="flex:1">حفظ</button><button type="button" class="s" onclick="closeForm()">إلغاء</button></div></form>`;
+ $('#dlgbg').style.display='flex'}
+function closeForm(){$('#dlgbg').style.display='none'}
+function submitForm(e){e.preventDefault();const {k,id}=editing,o=Object.fromEntries(new FormData(e.target));
+ if(id){const it=S[k].find(x=>x.id===id);Object.assign(it,o);delete S.fired[id];delete it.snoozeAt}else S[k].push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),done:false});
+ save();closeForm();render();check();askPerm(true)}
+function del(k,id){if(confirm('حذف هذا العنصر؟')){S[k]=S[k].filter(x=>x.id!==id);save();render()}}
+function toggle(k,id){const it=S[k].find(x=>x.id===id);it.done=!it.done;save();render()}
+
+/* المنبه */
+function askPerm(quiet){if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>{if(!quiet)render()})}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}}
+function alarm(it,k){
+ beep();navigator.vibrate&&navigator.vibrate([300,150,300]);
+ const txt=(it.kind?it.kind+': ':'')+it.title;
+ try{if('Notification' in window&&Notification.permission==='granted'){navigator.serviceWorker?.ready.then(r=>r.showNotification('🔔 تذكير — فضاء أسماء جدال',{body:txt+(it.time?' · '+it.time:''),tag:it.id,icon:'icon.svg'})).catch(()=>new Notification('🔔 '+txt))}}catch(e){}
+ const d=document.createElement('div');d.className='al';
+ d.innerHTML=`<div class="t">🔔 ${esc(txt)}</div><div class="m" style="color:#333">${esc(fmt(it))}${it.room?' · '+esc(it.room):''}</div><div style="margin-top:8px"><button class="s" data-a="ok">تمام</button> <button class="s" data-a="sn">أذكّريني بعد 10 دقائق</button></div>`;
+ d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='sn'&&it.id){it.snoozeAt=Date.now()+6e5;delete S.fired[it.id];save()}d.remove()};
+ $('#alerts').appendChild(d)}
+function check(){const n=Date.now();
+ for(const k of ['lessons','tasks'])for(const it of S[k]){
+  if(it.done||it.remind===''||it.remind===undefined||!it.date||S.fired[it.id])continue;
+  const t=it.snoozeAt||due(it).getTime()-(+it.remind)*6e4;
+  if(n>=t&&n<due(it).getTime()+36e5+(it.snoozeAt?6e5:0)){S.fired[it.id]=1;save();alarm(it,k)}}}
+setInterval(check,15000);document.addEventListener('visibilitychange',()=>!document.hidden&&check());
+
+/* نسخ احتياطي */
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='asmaa-space-backup.json';a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(confirm('سيتم استبدال البيانات الحالية. متابعة؟')){S=Object.assign({lessons:[],tasks:[],contacts:[],notes:'',fired:{}},d);save();render()}}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
+
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();check();
+</script>
+</body>
+</html>
